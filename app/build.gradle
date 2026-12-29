@@ -1,0 +1,16 @@
+plugins { id "com.android.application" }
+android {
+    namespace "in.kadai.bill"
+    compileSdk 34
+    defaultConfig {
+        applicationId "in.kadai.bill"
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName "trial-" + versionCode
+    }
+    // Fixed test key, so a newer trial build installs over the old one and keeps the bills.
+    // Not for the Play Store: make a private key for that.
+    signingConfigs { debug { storeFile file("trial.keystore"); storePassword "android"; keyAlias "trial"; keyPassword "android" } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
