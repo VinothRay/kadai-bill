@@ -34,7 +34,7 @@ main{padding-bottom:210px}
 .top{display:flex;justify-content:space-between;border-bottom:2px dashed var(--line);padding-bottom:8px}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:start;padding:9px 6px;border-bottom:1px solid var(--line);border-radius:0;align-items:center}
 .ln b{font-size:18px}.ln small{grid-column:1;font-weight:400}.ln i{font-style:normal;font-size:19px;grid-area:1/2/3/3}
-.row{display:flex;border-bottom:1px solid var(--line)}.row .ln{border:0;flex:1}.x{flex:none;width:48px;padding:0;font-size:20px;color:var(--red)}
+.row{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}.row .ln{border:0;flex:1 1 calc(100% - 48px);padding-bottom:2px}.st{display:flex;padding:2px 6px 10px}.st button{min-width:48px;min-height:44px;font-size:24px;border:1.5px solid var(--line);background:var(--paper);border-radius:8px 0 0 8px;padding:0}.st .qb{min-width:104px;font-size:17px;border-inline:0;border-radius:0;padding:0 8px}.st button:last-child{border-radius:0 8px 8px 0}.st button:disabled{opacity:.35}.x{flex:none;width:48px;padding:0;font-size:20px;color:var(--red)}
 .pick{display:flex;flex-wrap:wrap;gap:8px;padding:8px 6px 12px;background:var(--flag)}.pick button{background:var(--paper);border:1.5px solid var(--red)}
 .flag{background:var(--flag)}.flag i{color:var(--red);font-size:16px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:21px;padding-top:12px}
@@ -82,7 +82,7 @@ html{scroll-padding-bottom:190px}
 #back{width:100%;margin-bottom:8px}
 #msg{min-height:24px;font-size:15px;margin-bottom:4px}
 dialog{border:0;background:var(--paper);color:inherit;width:min(420px,92vw);border-radius:12px;padding:18px}dialog::backdrop{background:#0009}
-dialog label{display:block;margin-top:10px}.keep{display:flex!important;align-items:center;gap:10px}.keep input{width:24px;min-height:24px}
+dialog label{display:block;margin-top:10px}.keep[hidden]{display:none!important}.keep:not([hidden]){display:flex!important;align-items:center;gap:10px}.keep input{width:24px;min-height:24px}
 </style>
 <div class="dock" id="dock"><div><div id="msg" role="status">எ.கா: பொட்டுக்கடலை அரை கிலோ, சர்க்கரை 2 கிலோ</div><button class="edge" id="back" hidden>திரும்ப சேர்</button>
 <form id="f"><input id="say" autocomplete="off" enterkeyhint="done" aria-label="பொருளும் அளவும்" placeholder="பொருள், அளவு"><button class="main">சேர்</button></form>
@@ -139,6 +139,8 @@ biscuit|பிஸ்கட்|biscuit|pc|10|பிஸ்கெட்,பிஸ�
 soap|சோப்பு|soap|pc|35|சோப்
 match|தீப்பெட்டி|matchbox|pc|2|
 camphor|கற்பூரம்|camphor|pc|10|சூடம்`.split('\n').map(s=>{const [id,ta,en,u,r,a]=s.split('|');return{id,ta,en,u,r:+r,a:a?a.split(','):[]}});
+// the same names in English letters
+`pottu:pottu kadalai|sugar:chakkarai,cheeni|salt:uppu|idli:idli arisi|raw:pacharisi,pachai arisi|toor:paruppu,பருப்பு,thuvarai|urad:ulundu,uluntham paruppu|moong:paasi paruppu,payatham paruppu|green:pachai payaru|chickpea:kondai kadalai,sundal|peanut:verkadalai,nilakadalai|atta:kothumai maavu,godhumai maavu|gramflour:kadalai maavu|riceflour:arisi maavu|jaggery:vellam|tamarind:puli|chilli:milagai,milagaai,vara milagai|chillip:milagai thool,milagai podi|coriander:malli,dhaniya|turmeric:manjal,manjal thool|pepper:milagu|cumin:seeragam,jeeragam|mustard:kadugu|fenugreek:vendhayam|clove:kirambu,krambu|onion:vengayam|shallot:chinna vengayam|tomato:thakkali|potato:urulai kizhangu,urulaikilangu|garlic:poondu|coconut:thengai|egg:muttai|sunoil:ennai,oil|gingelly:nallennai|cocooil:thengai ennai|milk:paal|tea:tea thool|coffee:coffee thool|soap:soapu|match:theepetti|camphor:soodam,karpooram`.split('|').forEach(g=>{const[id,a]=g.split(':');STOCK.find(x=>x.id===id).a.push(...a.split(','))});
 const fold=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\d]/gu,'').replace(/([க-ஹ])்\1/g,'$1').replace(/ற/g,'ர').replace(/[ணந]/g,'ன').replace(/[ழள]/g,'ல').replace(/([a-z])\1/g,'$1');
 const NUM={};
 `அரை half:.5|கால் quarter:.25|முக்கால்:.75|ஒன்றரை ஒன்னரை ஒண்ணரை:1.5|இரண்டரை ரெண்டரை:2.5|மூன்றரை மூணரை:3.5|ஒரு ஒன்று ஒன்னு ஒண்ணு one a an:1|இரண்டு ரெண்டு two:2|மூன்று மூணு three:3|நான்கு நாலு four:4|ஐந்து அஞ்சு five:5|ஆறு six:6|ஏழு seven:7|எட்டு eight:8|ஒன்பது nine:9|பத்து ten:10|பன்னிரண்டு பன்னெண்டு twelve:12|பதினைந்து fifteen:15|இருபது twenty:20|இருபத்தைந்து இருபத்தஞ்சு:25|முப்பது thirty:30|நாற்பது forty:40|ஐம்பது அம்பது fifty:50|அறுபது sixty:60|எழுபது seventy:70|எழுபத்தைந்து எழுபத்தஞ்சு:75|எண்பது eighty:80|தொண்ணூறு ninety:90|நூறு நூற்று நூற்றி நூத்தி hundred:100|நூற்றைம்பது நூத்தம்பது:150|இருநூறு இருநூற்று இருநூற்றி இருநூத்தி எரநூறு:200|இருநூற்றைம்பது இருநூத்தம்பது:250|முந்நூறு முன்னூறு:300|நானூறு:400|ஐநூறு ஐந்நூறு அஞ்ஞூறு:500|எழுநூறு எழுநூற்றி எழுநூற்று எழுநூத்தி:700|எழுநூற்றைம்பது எழுநூத்தம்பது:750`.split('|').forEach(g=>{const i=g.lastIndexOf(':');g.slice(0,i).split(' ').forEach(w=>NUM[fold(w)]=+g.slice(i+1))});
@@ -180,14 +182,15 @@ function raw(text,items){
   flushQ();flushN();
   const pre=el[0]&&el[0].q&&el.some(e=>e.name);let pend=[],last=pre||el.some(e=>e.name)?null:out[out.length-1];
   const kind=x=>x.imp?'':!x.u||x.u[0]==='pc'?'c':x.u[0]==='rs'?'amt':'w';
-  const give=(o,x)=>{const k=kind(x);if(x.pk||(x.u&&x.u[2]))o.pk=1;if(k)o[k]=k==='amt'?x.n:x};
-  const takes=(o,x,more)=>{const k=kind(x);if(k&&o[k]!=null)return false;
+  const give=(o,x)=>{const k=kind(x);if(x.pk||(x.u&&x.u[2]))o.pk=1;if(k==='c'&&o.amt!=null)o.first=1;if(k)o[k]=k==='amt'?x.n:x};
+  const takes=(o,x,i)=>{const rest=el.slice(i+1),more=rest.some(e=>e.name);const k=kind(x);if(k&&o[k]!=null)return false;
    if(k==='amt')return!!(o.w||o.c)||!pre||!more;
    if(pre&&more)return false;
-   // "sugar 1 kg 2 soap": the 2 belongs to soap, unless this item is sold in packs
-   return!(k==='c'&&o.w&&more&&!o.pk&&!(o.it&&(o.it.packs||[]).length))};
+   // "sugar 1 kg 2 soap": the 2 belongs to soap, unless every later item has its own quantity or this one is in packs
+   const spare=rest.filter(e=>e.name).length>rest.filter(e=>e.q&&kind(e.q)&&kind(e.q)!=='amt').length;
+   return!(k==='c'&&(o.w||o.amt!=null)&&more&&spare&&!o.pk&&!(o.it&&(o.it.packs||[]).length))};
   el.forEach((e,i)=>{if(e.name){last={name:e.name,it:e.it};pend.forEach(x=>{give(last,x);if(last.amt!=null)last.first=1});pend=[];out.push(last)}
-   else{const more=el.slice(i+1).some(x=>x.name);if(last&&takes(last,e.q,more))give(last,e.q);else pend.push(e.q)}})
+   else{if(last&&takes(last,e.q,i))give(last,e.q);else pend.push(e.q)}})
  }
  return out}
 const fix=n=>+n.toFixed(4),sameSize=(a,b)=>a&&b&&a.u===b.u&&Math.abs(a.q-b.q)<1e-6;
@@ -200,11 +203,13 @@ function parse(text,items){return raw(text,items).map(o=>{
   if(o.amt!=null)l.rate=o.first?o.amt:o.amt/q;else if(!hit&&packs.length)l.pick=it.id;
   if(!size&&it&&it.u!=='pc')l.id=null;
   return l}
+ // "20 rupees of chilli": bill exactly that amount; by = the loose rate, to show a guide weight
+ if(o.amt!=null&&!size&&!o.pk&&it&&it.u!=='pc'&&(!o.c||(o.first&&!o.c.u)))return{id:it.id,name:o.name,u:'pc',q:fix(count??1),rate:o.amt,by:{u:it.u,r:it.r}};
  let u=it?it.u:'pc',q=1,rate=it?it.r:null,id=it?it.id:null;
  if(size){q=size.q*(count??1);if(size.u!==u){if(it){rate=null;id=null}u=size.u}}
  else if(o.pk&&u!=='pc'){q=count??1;u='pc';rate=null;id=null}
  else if(o.c){if(o.c.u&&u!=='pc'){q=count;u='pc';rate=null;id=null}else q=u!=='pc'&&count>=20?count/1000:count}
- if(o.amt!=null){if(size||o.c)rate=o.first?o.amt:o.amt/q;else if(rate)q=o.amt/rate;else rate=o.amt}
+ if(o.amt!=null){rate=(size||o.c)&&!o.first?o.amt/q:o.amt}
  return{id,name:o.name,u,q:fix(q),rate}}).filter(l=>l.q>0)}
 /*END*/
 </script>
@@ -213,7 +218,10 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const UN={kg:'கிலோ',l:'லிட்டர்',pc:'எண்ணம்'},money=n=>'₹'+(+n.toFixed(2)).toLocaleString('en-IN');
 const num=s=>{s=String(s).trim();if(!s)return NaN;const p=s.split('/').map(Number);return p.length===2?p[0]/p[1]:p[0]};
 const size=p=>p.q<1?+(p.q*1000).toFixed(0)+(p.u==='kg'?' கிராம்':' மி.லி'):+p.q.toFixed(3)+' '+UN[p.u];
-const qty=l=>{if(l.pack)return size(l.pack)+' × '+ +l.q.toFixed(3);const f={.25:'¼',.5:'½',.75:'¾'}[l.q];if(f)return f+' '+UN[l.u];if(l.u!=='pc'&&l.q<1)return +(l.q*1000).toFixed(0)+(l.u==='kg'?' கிராம்':' மி.லி');return +l.q.toFixed(3)+' '+UN[l.u]};
+const guide=l=>l.by.r>0&&l.rate>0?size({q:l.rate/l.by.r,u:l.by.u}):'';
+const cnt=l=>l.u==='pc'?String(+l.q.toFixed(3)):qty(l);
+const info=l=>l.by?money(l.rate)+'-க்கு'+(guide(l)?', சுமார் '+guide(l):''):(l.pack?size(l.pack)+' பாக்கெட் ':l.u==='pc'?'':'ஒரு '+UN[l.u]+' ')+(l.rate==null?'':money(l.rate));
+const qty=l=>{if(l.by)return money(l.rate)+'-க்கு'+(guide(l)?' ('+guide(l)+')':'')+(l.q===1?'':' × '+cnt(l));if(l.pack)return size(l.pack)+' × '+ +l.q.toFixed(3);const f={.25:'¼',.5:'½',.75:'¾'}[l.q];if(f)return f+' '+UN[l.u];if(l.u!=='pc'&&l.q<1)return +(l.q*1000).toFixed(0)+(l.u==='kg'?' கிராம்':' மி.லி');return +l.q.toFixed(3)+' '+UN[l.u]};
 const amt=l=>l.rate==null?0:Math.round(l.q*l.rate*100)/100,sum=a=>a.reduce((t,l)=>t+amt(l),0);
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let items=STOCK.map(x=>({...x})),bills=[],db=null,ed=-1,busy=false;
@@ -230,6 +238,10 @@ const late=()=>bills.filter(b=>b.due&&b.paidAt&&isToday(b.paidAt)&&b.day!==day()
 const link=()=>{const m=mob(S.cmob);$('wa').href='https://wa.me/'+(m?'91'+m:'')+'?text='+encodeURIComponent(text())};
 function text(){const c=who({name:(S.cname||'').trim(),mob:mob(S.cmob)});return[S.shop,...(c?[c]:[]),...S.lines.map(l=>`${l.name} ${qty(l)} = ${money(amt(l))}`),'மொத்தம் '+money(sum(S.lines)),...(S.due?[NOTPAID]:[])].join('\n')}
 function change(){const p=num(S.paid),t=sum(S.lines);$('change').textContent=isNaN(p)?'–':p<t?money(t-p)+' குறைவு':money(p-t)}
+// + and -: pieces by 1; loose items by 1/4, or by 50 g below 1/4
+const stepped=(l,d)=>{if(l.u==='pc')return d>0?Math.floor(l.q)+1:Math.max(Math.min(1,l.q),Math.ceil(l.q)-1);
+ const g=Math.round(l.q*1000),s=(d>0?g<250:g<=250)?50:250,n=d>0?(Math.floor(g/s)+1)*s:(Math.ceil(g/s)-1)*s;return n<50?l.q:n/1000};
+function step(i,d){const l=S.lines[i];l.q=stepped(l,d);draw();say(l.name+' '+qty(l)+(l.rate==null?'':' = '+money(amt(l))));const b=$('lines').querySelector(`[data-st="${i}"][data-d="${d}"]`);if(b&&!b.disabled)b.focus({preventScroll:true})}
 // sizes to tap when the size was not said or is not in the list
 const picks=(l,i)=>{const it=l.pick&&l.rate==null&&items.find(x=>x.id===l.pick);if(!it)return'';
  return`<div class="pick">${it.packs.map((p,k)=>`<button data-pick="${i}" data-k="${k}">${size(p)} ${money(p.r)}</button>`).join('')}${it.u==='pc'&&it.r!=null?`<button data-pick="${i}" data-k="-1">அளவு இல்லாமல் ${money(it.r)}</button>`:''}</div>`};
@@ -237,7 +249,7 @@ function choose(i,k){const l=S.lines[i],it=items.find(x=>x.id===l.pick);if(!it)r
 function draw(){
  $('no').textContent='பில் எண் '+(today().length+1);$('when').textContent=new Date().toLocaleDateString('en-IN');
  $('sample').hidden=!S.sample;
- $('lines').innerHTML=S.lines.map((l,i)=>`<div class="row${l.rate==null?' flag':''}"><button class="ln" data-i="${i}"><b>${esc(l.name)}</b><small>${l.pack?size(l.pack)+' பாக்கெட், '+ +l.q.toFixed(3):qty(l)}${l.rate==null?'':' × '+money(l.rate)}</small><i>${l.rate==null?'விலை சேர்க்க':money(amt(l))}</i></button><button class="x" data-x="${i}" aria-label="${esc(l.name)} நீக்கு">✕</button></div>${picks(l,i)}`).join('')||'<p>பொருள் பெயரும் அளவும் சொல்லுங்கள்.</p>';
+ $('lines').innerHTML=S.lines.map((l,i)=>`<div class="row${l.rate==null?' flag':''}"><button class="ln" data-i="${i}"><b>${esc(l.name)}</b><small>${info(l)}</small><i>${l.rate==null?'விலை சேர்க்க':money(amt(l))}</i></button><button class="x" data-x="${i}" aria-label="${esc(l.name)} நீக்கு">✕</button><div class="st"><button data-st="${i}" data-d="-1" aria-label="${esc(l.name)} குறை"${stepped(l,-1)===l.q?' disabled':''}>−</button><button class="qb" data-i="${i}" aria-label="${esc(l.name)} அளவு ${cnt(l)}, மாற்று">${cnt(l)}</button><button data-st="${i}" data-d="1" aria-label="${esc(l.name)} கூட்டு">+</button></div></div>${picks(l,i)}`).join('')||'<p>பொருள் பெயரும் அளவும் சொல்லுங்கள்.</p>';
  $('total').textContent=money(sum(S.lines));change();$('cash').hidden=!!S.due;link();keep()}
 function add(t){t=t.trim();if(!t)return;store.heard.push({at:Date.now(),t});if(window.Kadai)Kadai.save(JSON.stringify(store));
  if(/^(கடைசி.*நீக்கு|நீக்கு|அழி|undo|cancel)/i.test(t))return undo();
@@ -282,11 +294,11 @@ $('save').onclick=async()=>{if(busy)return;if(S.sample||!S.lines.length)return s
  const ok=await put('bills/b'+at,b);busy=false;if(db&&!ok)return;
  if(!bills.some(x=>x.at===at))bills.push(b);S.lines=[];S.paid=S.cname=S.cmob='';S.due=false;fields();draw();say(ok?'பில் சேமிக்கப்பட்டது: '+money(b.total):'பில் முடிந்தது (இந்தப் பக்கம் திறந்திருக்கும் வரை மட்டும்)')};
 $('back').onclick=()=>{if(!gone)return;S.lines.splice(gone.i,0,gone.l);const n=gone.l.name;gone=null;draw();say('திரும்ப சேர்த்தது: '+n)};
-$('lines').onclick=e=>{const x=e.target.closest('.x');if(x)return remove(+x.dataset.x);const pk=e.target.closest('[data-pick]');if(pk)return choose(+pk.dataset.pick,+pk.dataset.k);const b=e.target.closest('.ln');if(!b)return;ed=+b.dataset.i;const l=S.lines[ed];$('en').textContent=l.name;$('eu').textContent='('+(l.pack?'பாக்கெட்':UN[l.u])+')';$('eu2').textContent=l.pack?size(l.pack)+' பாக்கெட்':UN[l.u];$('eq').value=l.q;$('er').value=l.rate??'';$('ek').checked=l.rate==null;$('dlg').returnValue='';$('dlg').showModal()};
+$('lines').onclick=e=>{const x=e.target.closest('.x');if(x)return remove(+x.dataset.x);const pk=e.target.closest('[data-pick]');if(pk)return choose(+pk.dataset.pick,+pk.dataset.k);const st=e.target.closest('[data-st]');if(st)return step(+st.dataset.st,+st.dataset.d);const b=e.target.closest('.ln,.qb');if(!b)return;ed=+b.dataset.i;const l=S.lines[ed];$('en').textContent=l.name;$('eu').textContent='('+(l.pack?'பாக்கெட்':UN[l.u])+')';$('ek').closest('label').hidden=!!l.by;$('eu2').textContent=l.pack?size(l.pack)+' பாக்கெட்':UN[l.u];$('eq').value=l.q;$('er').value=l.rate??'';$('ek').checked=l.rate==null&&!l.by;$('dlg').returnValue='';$('dlg').showModal();if(b.classList.contains('qb'))$('eq').select()};
 $('dlg').onclose=()=>{const v=$('dlg').returnValue,l=S.lines[ed];if(!l)return;
  if(v==='del')return remove(ed);
  if(v==='ok'){const q=num($('eq').value),r=num($('er').value);if(!(q>0)||!(r>=0)||!isFinite(q+r))return say('சரியான அளவும் விலையும் கொடுங்கள்');l.q=q;l.rate=r;delete l.pick;
-  if($('ek').checked&&l.pack){const it=items.find(i=>i.id===l.id)||named(l.name);if(it){setPack(it,l.pack,r);l.id=it.id}else l.id=newItem(l.name,'pc',null,[{...l.pack,r}]).id}
+  if($('ek').checked&&l.by){/* an amount, not a list price */}else if($('ek').checked&&l.pack){const it=items.find(i=>i.id===l.id)||named(l.name);if(it){setPack(it,l.pack,r);l.id=it.id}else l.id=newItem(l.name,'pc',null,[{...l.pack,r}]).id}
   else if($('ek').checked){const it=items.find(i=>i.id===l.id);if(it){it.r=r;price(it)}else{const same=items.some(i=>fold(i.ta)===fold(l.name));if(same){l.name+=' '+UN[l.u]}l.id=newItem(l.name,l.u,r).id}}}
  if(v==='ok'){S.sample=false;draw();say('மாற்றியது: '+l.name)}};
 $('rep').onclick=()=>{const hm=a=>new Date(a).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),b=today().sort((x,y)=>x.at-y.at),d0=new Date().setHours(0,0,0,0);
