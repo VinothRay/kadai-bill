@@ -26,7 +26,7 @@ nav button{flex:1;padding:0 4px}
 nav [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <header><h1><input id="shop" aria-label="கடை பெயர்" value="என் மளிகை கடை"></h1>
-<nav><button data-v="bill" aria-pressed="true">பில்</button><button data-v="prices" aria-pressed="false">விலை பட்டியல்</button><button data-v="day" aria-pressed="false">இன்றைய விற்பனை</button></nav></header>
+<nav><button data-v="bill" aria-pressed="true">பில்</button><button data-v="prices" aria-pressed="false">விலை</button><button data-v="day" aria-pressed="false">இன்று</button><button data-v="owed" aria-pressed="false">பாக்கி</button></nav></header>
 <main>
 <style>
 main{padding-bottom:210px}
@@ -39,6 +39,10 @@ main{padding-bottom:210px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:21px;padding-top:12px}
 .tot span:last-child{font-size:44px;line-height:1.1}
 .cash{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin-top:8px}
+html{scroll-padding-bottom:190px}
+.cust{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.due{min-height:46px;margin-top:8px;font-weight:600}.due:has(:checked){background:var(--flag);color:var(--red);padding:0 8px}
+.tag{color:var(--red);font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts>*{flex:1 1 auto}
 .acts a{display:grid;place-items:center;min-height:46px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;padding:0 14px}
 </style>
@@ -47,7 +51,9 @@ main{padding-bottom:210px}
 <small id="sample">மாதிரி பில். நீங்கள் முதல் பொருளைச் சொன்னதும் இது மறையும்.</small>
 <div id="lines"></div>
 <div class="tot"><span>மொத்தம்</span><span id="total">₹0</span></div>
-<div class="cash"><label>கொடுத்த பணம்<input id="paid" inputmode="decimal" autocomplete="off" placeholder="₹"></label><div>மீதி<br><b id="change">–</b></div></div>
+<div class="cash" id="cash"><label>கொடுத்த பணம்<input id="paid" inputmode="decimal" autocomplete="off" placeholder="₹"></label><div>மீதி<br><b id="change">–</b></div></div>
+<div class="cust"><label>பெயர்<input id="cn" autocomplete="off"></label><label>மொபைல் எண்<input id="cm" type="tel" autocomplete="off"></label></div>
+<label class="keep due"><input type="checkbox" id="due">பணம் வரவில்லை, பிறகு தருவார்</label>
 </div>
 <div class="acts"><button class="main" id="save">சேமித்து புதிய பில்</button><a class="edge" id="wa" target="_blank" rel="noopener" href="https://wa.me/">WhatsApp</a><button class="edge" id="copy">நகல்</button><button class="edge" id="undo">கடைசியை நீக்கு</button></div>
 </section>
@@ -61,7 +67,9 @@ main{padding-bottom:210px}
 <small>இவை மாதிரி விலைகள். உங்கள் கடை விலையை மாற்றுங்கள்.</small>
 <input id="find" placeholder="பொருள் தேடு" aria-label="பொருள் தேடு"><div id="plist"></div>
 <form class="add" id="addf"><input id="nn" placeholder="புதிய பொருள் பெயர்" aria-label="புதிய பொருள் பெயர்" required><select id="nu" aria-label="அளவு"><option value="kg">கிலோ</option><option value="l">லிட்டர்</option><option value="pc">எண்ணம்</option></select><input id="nr" inputmode="decimal" placeholder="விலை ₹" aria-label="விலை" required><button class="main">சேர்</button></form></div></section>
-<section id="v-day" hidden><div class="box"><h2>இன்றைய விற்பனை</h2><div class="tot"><span id="dc"></span><span id="dt"></span></div><div id="dl"></div><div class="acts"><button class="main" id="rep">இன்றைய அறிக்கையை பகிர்</button></div><small>அறிக்கையில் இன்றைய பில்களும், ஆப் கேட்ட சொற்களும் (எழுத்தாக மட்டும்) இருக்கும்.</small></div></section>
+<section id="v-day" hidden><div class="box"><h2>இன்றைய விற்பனை</h2><div class="tot"><span id="dc"></span><span id="dt"></span></div><p id="ds"></p><div id="dl"></div><div class="acts"><button class="main" id="rep">இன்றைய அறிக்கையை பகிர்</button></div><small>அறிக்கையில் இன்றைய பில்களும், ஆப் கேட்ட சொற்களும் (எழுத்தாக மட்டும்) இருக்கும். மொபைல் எண்கள் இருக்காது.</small></div></section>
+<style>.who{border-bottom:2px solid var(--line);padding:12px 0}.who h3{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:20px}.ob{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}</style>
+<section id="v-owed" hidden><div class="box"><h2>வர வேண்டிய பணம்</h2><div class="tot"><span id="oc"></span><span id="ot"></span></div><div id="om" class="tag" role="status"></div><div id="ol"></div></div></section>
 </main>
 <style>
 .dock{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:10px 0 14px}
@@ -190,13 +198,20 @@ let S={lines:parse('பொட்டுக்கடலை 1/2 கிலோ, ச�
 const say=t=>{$('msg').textContent=t;$('back').hidden=true};
 const keep=()=>{try{localStorage.setItem('kadai',JSON.stringify(S))}catch{}};
 const today=()=>bills.filter(b=>b.day===day());
-function text(){return[S.shop,...S.lines.map(l=>`${l.name} ${qty(l)} = ${money(amt(l))}`),'மொத்தம் '+money(sum(S.lines))].join('\n')}
+const mob=v=>{const d=String(v||'').replace(/\D/g,'').replace(/^(?:0091|91|0)(?=\d{10}$)/,'');return /^[6-9]\d{9}$/.test(d)?d:''};
+const who=b=>[b.name,b.mob].filter(Boolean).join(' '),owed=b=>!!b.due&&!b.paidAt,NOTPAID='பணம் வரவில்லை';
+const dstr=a=>new Date(+a).toLocaleDateString('en-IN'),isToday=a=>new Date(+a).toDateString()===new Date().toDateString();
+const total=a=>a.reduce((t,x)=>t+Number(x.total),0);
+// money received today: today's paid bills, plus older dues that came in today
+const late=()=>bills.filter(b=>b.due&&b.paidAt&&isToday(b.paidAt)&&b.day!==day());
+const link=()=>{const m=mob(S.cmob);$('wa').href='https://wa.me/'+(m?'91'+m:'')+'?text='+encodeURIComponent(text())};
+function text(){const c=who({name:(S.cname||'').trim(),mob:mob(S.cmob)});return[S.shop,...(c?[c]:[]),...S.lines.map(l=>`${l.name} ${qty(l)} = ${money(amt(l))}`),'மொத்தம் '+money(sum(S.lines)),...(S.due?[NOTPAID]:[])].join('\n')}
 function change(){const p=num(S.paid),t=sum(S.lines);$('change').textContent=isNaN(p)?'–':p<t?money(t-p)+' குறைவு':money(p-t)}
 function draw(){
  $('no').textContent='பில் எண் '+(today().length+1);$('when').textContent=new Date().toLocaleDateString('en-IN');
  $('sample').hidden=!S.sample;
  $('lines').innerHTML=S.lines.map((l,i)=>`<div class="row${l.rate==null?' flag':''}"><button class="ln" data-i="${i}"><b>${esc(l.name)}</b><small>${qty(l)}${l.rate==null?'':' × '+money(l.rate)}</small><i>${l.rate==null?'விலை சேர்க்க':money(amt(l))}</i></button><button class="x" data-x="${i}" aria-label="${esc(l.name)} நீக்கு">✕</button></div>`).join('')||'<p>பொருள் பெயரும் அளவும் சொல்லுங்கள்.</p>';
- $('total').textContent=money(sum(S.lines));change();$('wa').href='https://wa.me/?text='+encodeURIComponent(text());keep()}
+ $('total').textContent=money(sum(S.lines));change();$('cash').hidden=!!S.due;link();keep()}
 function add(t){t=t.trim();if(!t)return;store.heard.push({at:Date.now(),t});if(window.Kadai)Kadai.save(JSON.stringify(store));
  if(/^(கடைசி.*நீக்கு|நீக்கு|அழி|undo|cancel)/i.test(t))return undo();
  const got=parse(t,items);if(!got.length)return say('புரியவில்லை: '+t);
@@ -212,16 +227,29 @@ async function put(path,data){if(!db)return false;try{await db.doc(path).set(dat
 function price(it){return put('prices/'+it.id,{ta:it.ta,en:it.en||'',u:it.u,r:it.r})}
 function newItem(ta,u,r){const it={id:'x'+Date.now(),ta,en:'',u,r,a:[]};items.unshift(it);price(it);return it}
 function plist(){const f=fold($('find').value);$('plist').innerHTML=items.filter(i=>!f||fold(i.ta+i.en+(i.a||[]).join('')).includes(f)).map(i=>`<label class="pr"><span><b>${esc(i.ta)}</b><small>${esc(i.en)} ${UN[i.u]}</small></span><input id="r-${esc(i.id)}" data-id="${esc(i.id)}" inputmode="decimal" value="${+i.r}"></label>`).join('')}
-function sales(){const b=today();$('dc').textContent=b.length+' பில்';$('dt').textContent=money(b.reduce((t,x)=>t+Number(x.total),0));
- $('dl').innerHTML=(db?'':'<p>இங்கே நிரந்தரமாகச் சேமிக்க முடியவில்லை. பக்கத்தை மூடினால் இவை போய்விடும்.</p>')+b.slice().sort((x,y)=>y.at-x.at).map(x=>`<details><summary>${new Date(+x.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})} · <b>${money(Number(x.total))}</b></summary>${x.lines.map(l=>esc(l.name)+' '+esc(qty(l))+' '+money(amt(l))).join('<br>')}</details>`).join('')}
-document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);for(const s of['bill','prices','day'])$('v-'+s).hidden=s!==v;$('dock').hidden=v!=='bill';if(v==='prices')plist();if(v==='day')sales()};
+function sales(){const b=today();$('dc').textContent=b.length+' பில்';$('dt').textContent=money(total(b));
+ const o=total(b.filter(owed)),l=total(late());$('ds').innerHTML=`வந்த பணம் <b>${money(total(b)-o+l)}</b>${l?` (பழைய பாக்கி ${money(l)} சேர்த்து)`:''}<br>வர வேண்டியது <b class="tag">${money(o)}</b>`;
+ $('dl').innerHTML=(db?'':'<p>இங்கே நிரந்தரமாகச் சேமிக்க முடியவில்லை. பக்கத்தை மூடினால் இவை போய்விடும்.</p>')+b.slice().sort((x,y)=>y.at-x.at).map(x=>`<details><summary>${new Date(+x.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})} · <b>${money(Number(x.total))}</b> ${esc(who(x))}${owed(x)?` <span class="tag">${NOTPAID}</span>`:''}</summary>${x.lines.map(l=>esc(l.name)+' '+esc(qty(l))+' '+money(amt(l))).join('<br>')}</details>`).join('')}
+let just=new Set();
+function dues(){const g=new Map();for(const b of bills.filter(b=>owed(b)||just.has(b.at)).sort((x,y)=>x.at-y.at)){const k=b.mob||'n'+fold(b.name||'');if(!g.has(k))g.set(k,[]);g.get(k).push(b)}
+ const all=bills.filter(owed);$('oc').textContent=all.length+' பில்';$('ot').textContent=money(total(all));
+ $('ol').innerHTML=[...g.values()].sort((a,b)=>total(b.filter(owed))-total(a.filter(owed))).map(a=>`<div class="who"><h3><span>${esc((a.find(b=>b.name)||a[0]).name||a[0].mob)}</span><span>${money(total(a.filter(owed)))}</span></h3>${a[0].mob?`<small>${esc(a[0].mob)}</small>`:''}${a.map(b=>`<div class="ob"><details><summary>${dstr(b.at)} · ${money(Number(b.total))}</summary>${b.lines.map(l=>esc(l.name)+' '+esc(qty(l))+' '+money(amt(l))).join('<br>')}</details>${owed(b)?`<button class="main" data-pay="${+b.at}">பணம் வந்தது</button>`:`<button class="edge" data-unpay="${+b.at}">வந்தது ✓ மாற்று</button>`}</div>`).join('')}</div>`).join('')||'<p>பாக்கி எதுவும் இல்லை.</p>'}
+$('ol').onclick=async e=>{const d=e.target.dataset,at=+(d.pay||d.unpay);if(!at||busy)return;const i=bills.findIndex(b=>+b.at===at);if(i<0)return;
+ const b={...bills[i]};if(d.pay)b.paidAt=Date.now();else delete b.paidAt;
+ busy=true;const ok=await put('bills/b'+at,b);busy=false;if(db&&!ok){$('om').textContent='சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.';return}
+ $('om').textContent='';bills[i]=b;just.add(b.at);dues()};
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);for(const s of['bill','prices','day','owed'])$('v-'+s).hidden=s!==v;$('dock').hidden=v!=='bill';if(v==='prices')plist();if(v==='day')sales();if(v==='owed'){just=new Set();$('om').textContent='';dues()}};
 $('f').onsubmit=e=>{e.preventDefault();add($('say').value);$('say').value=''};
 $('undo').onclick=undo;$('shop').oninput=e=>{S.shop=e.target.value;draw()};$('paid').oninput=e=>{S.paid=e.target.value;change();keep()};
+$('cn').oninput=e=>{S.cname=e.target.value;link();keep()};$('cm').oninput=e=>{S.cmob=e.target.value;link();keep()};$('due').onchange=e=>{S.due=e.target.checked;draw()};
 $('copy').onclick=()=>window.Kadai?(Kadai.copy(text()),say('பில் நகலெடுக்கப்பட்டது')):navigator.clipboard.writeText(text()).then(()=>say('பில் நகலெடுக்கப்பட்டது'),()=>say('நகலெடுக்க முடியவில்லை'));
 $('save').onclick=async()=>{if(busy)return;if(S.sample||!S.lines.length)return say('முதலில் பொருள் சேர்க்கவும்');if(S.lines.some(l=>l.rate==null))return say('விலை இல்லாத பொருளுக்கு விலை சேர்க்கவும்');
- busy=true;const at=Date.now(),b={at,day:day(),total:+sum(S.lines).toFixed(2),lines:S.lines.map(l=>({...l}))};
+ const cname=(S.cname||'').trim(),cmob=mob(S.cmob);
+ if((S.cmob||'').trim()&&!cmob){$('cm').focus();return say('மொபைல் எண் 10 இலக்கமாக இருக்க வேண்டும்')}
+ if(S.due&&!cname&&!cmob){$('cn').focus();return say('பிறகு தருபவரின் பெயர் அல்லது மொபைல் எண் சேர்க்கவும்')}
+ busy=true;const at=Date.now(),b={at,...(cname&&{name:cname}),...(cmob&&{mob:cmob}),...(S.due&&{due:true}),day:day(),total:+sum(S.lines).toFixed(2),lines:S.lines.map(l=>({...l}))};
  const ok=await put('bills/b'+at,b);busy=false;if(db&&!ok)return;
- if(!bills.some(x=>x.at===at))bills.push(b);S.lines=[];S.paid='';$('paid').value='';draw();say(ok?'பில் சேமிக்கப்பட்டது: '+money(b.total):'பில் முடிந்தது (இந்தப் பக்கம் திறந்திருக்கும் வரை மட்டும்)')};
+ if(!bills.some(x=>x.at===at))bills.push(b);S.lines=[];S.paid=S.cname=S.cmob='';S.due=false;fields();draw();say(ok?'பில் சேமிக்கப்பட்டது: '+money(b.total):'பில் முடிந்தது (இந்தப் பக்கம் திறந்திருக்கும் வரை மட்டும்)')};
 $('back').onclick=()=>{if(!gone)return;S.lines.splice(gone.i,0,gone.l);const n=gone.l.name;gone=null;draw();say('திரும்ப சேர்த்தது: '+n)};
 $('lines').onclick=e=>{const x=e.target.closest('.x');if(x)return remove(+x.dataset.x);const b=e.target.closest('.ln');if(!b)return;ed=+b.dataset.i;const l=S.lines[ed];$('en').textContent=l.name;$('eu').textContent='('+UN[l.u]+')';$('eu2').textContent=UN[l.u];$('eq').value=l.q;$('er').value=l.rate??'';$('ek').checked=l.rate==null;$('dlg').returnValue='';$('dlg').showModal()};
 $('dlg').onclose=()=>{const v=$('dlg').returnValue,l=S.lines[ed];if(!l)return;
@@ -230,7 +258,7 @@ $('dlg').onclose=()=>{const v=$('dlg').returnValue,l=S.lines[ed];if(!l)return;
   if($('ek').checked){const it=items.find(i=>i.id===l.id);if(it){it.r=r;price(it)}else{const same=items.some(i=>fold(i.ta)===fold(l.name));if(same){l.name+=' '+UN[l.u]}l.id=newItem(l.name,l.u,r).id}}}
  if(v==='ok'){S.sample=false;draw();say('மாற்றியது: '+l.name)}};
 $('rep').onclick=()=>{const hm=a=>new Date(a).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),b=today().sort((x,y)=>x.at-y.at),d0=new Date().setHours(0,0,0,0);
- const t=[S.shop+' '+day(),b.length+' பில், '+money(b.reduce((n,x)=>n+x.total,0)),'',...b.map(x=>hm(x.at)+' '+money(x.total)+': '+x.lines.map(l=>l.name+' '+qty(l)+' '+money(amt(l))).join(', ')),'','கேட்ட சொற்கள்:',...store.heard.filter(h=>h.at>=d0).map(h=>hm(h.at)+' '+h.t)].join('\n');
+ const t=[S.shop+' '+day(),b.length+' பில், '+money(total(b)),'வந்த பணம் '+money(total(b.filter(x=>!owed(x)))+total(late())),'வர வேண்டியது '+money(total(b.filter(owed))),...late().map(x=>'பழைய பாக்கி வந்தது: '+(x.name||'பெயர் இல்லை')+' '+money(x.total)),'',...b.map(x=>hm(x.at)+' '+money(x.total)+(x.name?' '+x.name:'')+(owed(x)?' ('+NOTPAID+')':'')+': '+x.lines.map(l=>l.name+' '+qty(l)+' '+money(amt(l))).join(', ')),'','கேட்ட சொற்கள்:',...store.heard.filter(h=>h.at>=d0).map(h=>hm(h.at)+' '+h.t)].join('\n');
  if(window.Kadai)Kadai.share(t)};
 $('find').oninput=plist;
 $('plist').onchange=e=>{const it=items.find(i=>i.id===e.target.dataset.id),r=num(e.target.value);if(!it)return;if(!(r>=0)||!isFinite(r)){e.target.value=it.r;return}it.r=r;price(it)};
@@ -248,7 +276,8 @@ function listen(){rec=new SR();rec.lang='ta-IN';rec.interimResults=true;rec.cont
  rec.onend=()=>{if(!on)return;if(!heard&&++quiet>1){stop();return}try{listen()}catch{stop()}};
  rec.start()}
 $('mic').onclick=()=>{if(typed)return typing();if(on){stop();rec.stop();return}on=true;quiet=0;$('mic').classList.add('on');$('mic').textContent='கேட்கிறேன், நிறுத்த தொடவும்';try{listen()}catch{typing()}};
-const start=d=>{let s=d&&d.lines?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('kadai'))}catch{}if(s&&Array.isArray(s.lines))S=s;$('shop').value=S.shop;$('paid').value=S.paid||'';draw()};
+const start=d=>{let s=d&&d.lines?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('kadai'))}catch{}if(s&&Array.isArray(s.lines))S=s;fields();draw()};
+function fields(){$('shop').value=S.shop;$('paid').value=S.paid||'';$('cn').value=S.cname||'';$('cm').value=S.cmob||'';$('due').checked=!!S.due}
 // everything is kept in one file on this phone
 const store={prices:{},bills:{},heard:[]};
 if(window.Kadai){try{Object.assign(store,JSON.parse(Kadai.load()||'{}'))}catch{}
