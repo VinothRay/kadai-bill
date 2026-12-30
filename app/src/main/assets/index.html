@@ -34,6 +34,7 @@ main{padding-bottom:210px}
 .top{display:flex;justify-content:space-between;border-bottom:2px dashed var(--line);padding-bottom:8px}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:start;padding:9px 6px;border-bottom:1px solid var(--line);border-radius:0;align-items:center}
 .ln b{font-size:18px}.ln small{grid-column:1;font-weight:400}.ln i{font-style:normal;font-size:19px;grid-area:1/2/3/3}
+.row{display:flex;border-bottom:1px solid var(--line)}.row .ln{border:0;flex:1}.x{flex:none;width:48px;padding:0;font-size:20px;color:var(--red)}
 .flag{background:var(--flag)}.flag i{color:var(--red);font-size:16px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:21px;padding-top:12px}
 .tot span:last-child{font-size:44px;line-height:1.1}
@@ -68,11 +69,12 @@ main{padding-bottom:210px}
 .dock input{color:var(--ink)}
 #mic{width:100%;min-height:62px;font-size:22px;font-weight:800;margin-top:8px}
 #mic.on{background:#fff;color:#b0151f;animation:p 1.1s infinite alternate}@keyframes p{to{opacity:.72}}
+#back{width:100%;margin-bottom:8px}
 #msg{min-height:24px;font-size:15px;margin-bottom:4px}
 dialog{border:0;background:var(--paper);color:inherit;width:min(420px,92vw);border-radius:12px;padding:18px}dialog::backdrop{background:#0009}
 dialog label{display:block;margin-top:10px}.keep{display:flex!important;align-items:center;gap:10px}.keep input{width:24px;min-height:24px}
 </style>
-<div class="dock" id="dock"><div><div id="msg" role="status">எ.கா: பொட்டுக்கடலை அரை கிலோ, சர்க்கரை 2 கிலோ</div>
+<div class="dock" id="dock"><div><div id="msg" role="status">எ.கா: பொட்டுக்கடலை அரை கிலோ, சர்க்கரை 2 கிலோ</div><button class="edge" id="back" hidden>திரும்ப சேர்</button>
 <form id="f"><input id="say" autocomplete="off" enterkeyhint="done" aria-label="பொருளும் அளவும்" placeholder="பொருள், அளவு"><button class="main">சேர்</button></form>
 <button class="main" id="mic">பேசுங்கள்</button></div></div>
 <dialog id="dlg"><form method="dialog" id="ef"><h2 id="en"></h2><label>அளவு <span id="eu"></span><input id="eq" inputmode="decimal"></label><label>விலை ₹ (ஒரு <span id="eu2"></span>)<input id="er" inputmode="decimal"></label><label class="keep"><input type="checkbox" id="ek">இந்த விலையை நினைவில் வை</label><div class="acts"><button class="main" value="ok">சரி</button><button class="edge" value="del" formnovalidate>நீக்கு</button><button class="edge" value="no">மூடு</button></div></form></dialog>
@@ -185,7 +187,7 @@ const amt=l=>l.rate==null?0:Math.round(l.q*l.rate*100)/100,sum=a=>a.reduce((t,l)
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let items=STOCK.map(x=>({...x})),bills=[],db=null,ed=-1,busy=false;
 let S={lines:parse('பொட்டுக்கடலை 1/2 கிலோ, சர்க்கரை 2 கிலோ, முட்டை 6',items),sample:true,shop:$('shop').value,paid:''};
-const say=t=>$('msg').textContent=t;
+const say=t=>{$('msg').textContent=t;$('back').hidden=true};
 const keep=()=>{try{localStorage.setItem('kadai',JSON.stringify(S))}catch{}};
 const today=()=>bills.filter(b=>b.day===day());
 function text(){return[S.shop,...S.lines.map(l=>`${l.name} ${qty(l)} = ${money(amt(l))}`),'மொத்தம் '+money(sum(S.lines))].join('\n')}
@@ -193,7 +195,7 @@ function change(){const p=num(S.paid),t=sum(S.lines);$('change').textContent=isN
 function draw(){
  $('no').textContent='பில் எண் '+(today().length+1);$('when').textContent=new Date().toLocaleDateString('en-IN');
  $('sample').hidden=!S.sample;
- $('lines').innerHTML=S.lines.map((l,i)=>`<button class="ln${l.rate==null?' flag':''}" data-i="${i}"><b>${esc(l.name)}</b><small>${qty(l)}${l.rate==null?'':' × '+money(l.rate)}</small><i>${l.rate==null?'விலை சேர்க்க':money(amt(l))}</i></button>`).join('')||'<p>பொருள் பெயரும் அளவும் சொல்லுங்கள்.</p>';
+ $('lines').innerHTML=S.lines.map((l,i)=>`<div class="row${l.rate==null?' flag':''}"><button class="ln" data-i="${i}"><b>${esc(l.name)}</b><small>${qty(l)}${l.rate==null?'':' × '+money(l.rate)}</small><i>${l.rate==null?'விலை சேர்க்க':money(amt(l))}</i></button><button class="x" data-x="${i}" aria-label="${esc(l.name)} நீக்கு">✕</button></div>`).join('')||'<p>பொருள் பெயரும் அளவும் சொல்லுங்கள்.</p>';
  $('total').textContent=money(sum(S.lines));change();$('wa').href='https://wa.me/?text='+encodeURIComponent(text());keep()}
 function add(t){t=t.trim();if(!t)return;store.heard.push({at:Date.now(),t});if(window.Kadai)Kadai.save(JSON.stringify(store));
  if(/^(கடைசி.*நீக்கு|நீக்கு|அழி|undo|cancel)/i.test(t))return undo();
@@ -203,7 +205,9 @@ function add(t){t=t.trim();if(!t)return;store.heard.push({at:Date.now(),t});if(w
  const no=got.filter(l=>l.rate==null);
  say(no.length?no.map(l=>l.name).join(', ')+': விலை சேர்க்கவும்':'சேர்த்தது: '+got.map(l=>l.name+' '+qty(l)).join(', '));
  $('lines').lastElementChild.scrollIntoView({block:'center'})}
-function undo(){const l=S.lines.pop();S.sample=false;draw();say(l?'நீக்கியது: '+l.name:'பில் காலியாக உள்ளது')}
+let gone=null;
+function remove(i){const l=S.lines[i];if(!l)return say('பில் காலியாக உள்ளது');S.lines.splice(i,1);draw();say('நீக்கியது: '+l.name+' '+qty(l));gone={l,i};$('back').hidden=false}
+function undo(){remove(S.lines.length-1)}
 async function put(path,data){if(!db)return false;try{await db.doc(path).set(data);return true}catch{say('சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.');return false}}
 function price(it){return put('prices/'+it.id,{ta:it.ta,en:it.en||'',u:it.u,r:it.r})}
 function newItem(ta,u,r){const it={id:'x'+Date.now(),ta,en:'',u,r,a:[]};items.unshift(it);price(it);return it}
@@ -218,12 +222,13 @@ $('save').onclick=async()=>{if(busy)return;if(S.sample||!S.lines.length)return s
  busy=true;const at=Date.now(),b={at,day:day(),total:+sum(S.lines).toFixed(2),lines:S.lines.map(l=>({...l}))};
  const ok=await put('bills/b'+at,b);busy=false;if(db&&!ok)return;
  if(!bills.some(x=>x.at===at))bills.push(b);S.lines=[];S.paid='';$('paid').value='';draw();say(ok?'பில் சேமிக்கப்பட்டது: '+money(b.total):'பில் முடிந்தது (இந்தப் பக்கம் திறந்திருக்கும் வரை மட்டும்)')};
-$('lines').onclick=e=>{const b=e.target.closest('.ln');if(!b)return;ed=+b.dataset.i;const l=S.lines[ed];$('en').textContent=l.name;$('eu').textContent='('+UN[l.u]+')';$('eu2').textContent=UN[l.u];$('eq').value=l.q;$('er').value=l.rate??'';$('ek').checked=l.rate==null;$('dlg').returnValue='';$('dlg').showModal()};
+$('back').onclick=()=>{if(!gone)return;S.lines.splice(gone.i,0,gone.l);const n=gone.l.name;gone=null;draw();say('திரும்ப சேர்த்தது: '+n)};
+$('lines').onclick=e=>{const x=e.target.closest('.x');if(x)return remove(+x.dataset.x);const b=e.target.closest('.ln');if(!b)return;ed=+b.dataset.i;const l=S.lines[ed];$('en').textContent=l.name;$('eu').textContent='('+UN[l.u]+')';$('eu2').textContent=UN[l.u];$('eq').value=l.q;$('er').value=l.rate??'';$('ek').checked=l.rate==null;$('dlg').returnValue='';$('dlg').showModal()};
 $('dlg').onclose=()=>{const v=$('dlg').returnValue,l=S.lines[ed];if(!l)return;
- if(v==='del')S.lines.splice(ed,1);
+ if(v==='del')return remove(ed);
  if(v==='ok'){const q=num($('eq').value),r=num($('er').value);if(!(q>0)||!(r>=0)||!isFinite(q+r))return say('சரியான அளவும் விலையும் கொடுங்கள்');l.q=q;l.rate=r;
   if($('ek').checked){const it=items.find(i=>i.id===l.id);if(it){it.r=r;price(it)}else{const same=items.some(i=>fold(i.ta)===fold(l.name));if(same){l.name+=' '+UN[l.u]}l.id=newItem(l.name,l.u,r).id}}}
- if(v==='ok'||v==='del'){S.sample=false;draw()}};
+ if(v==='ok'){S.sample=false;draw();say('மாற்றியது: '+l.name)}};
 $('rep').onclick=()=>{const hm=a=>new Date(a).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),b=today().sort((x,y)=>x.at-y.at),d0=new Date().setHours(0,0,0,0);
  const t=[S.shop+' '+day(),b.length+' பில், '+money(b.reduce((n,x)=>n+x.total,0)),'',...b.map(x=>hm(x.at)+' '+money(x.total)+': '+x.lines.map(l=>l.name+' '+qty(l)+' '+money(amt(l))).join(', ')),'','கேட்ட சொற்கள்:',...store.heard.filter(h=>h.at>=d0).map(h=>hm(h.at)+' '+h.t)].join('\n');
  if(window.Kadai)Kadai.share(t)};
